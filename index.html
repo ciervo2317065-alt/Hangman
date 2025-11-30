@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman Game</title>
+   <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- START SCREEN -->
+    <div class="start-screen" id="startScreen">
+        <div class="start-inner">
+            <div class="hero-column">
+                <div class="gallows-logo">🤠</div>
+                <h1>HANGMAN</h1>
+                <p class="subtitle">Western Edition</p>
+                <p class="description">
+                    Test your word-guessing skills in the wild west! Guess the word letter by letter before the rope takes its final twist.
+                </p>
+
+                <!-- Compact link that opens the instructions modal to save space on the start screen -->
+                <button id="showInstructionsLink" class="link-btn" onclick="openInstructions()" aria-expanded="false">How to play</button>
+            </div>
+        </div>
+
+        <div class="play-row">
+            <button class="play-btn" onclick="goToTopics()">CLICK TO PLAY!</button>
+        </div>
+    </div>
+
+
+
+
+    <!-- Footer: visible only on the START SCREEN -->
+    <footer class="site-footer" role="contentinfo" aria-label="Student and course information">
+        <div class="footer-inner">
+            <div class="footer-left">🤠 John Patrick Ciervo</div>
+            <div class="footer-center">Course: BSIT3A</div>
+            <div class="footer-right">Centro Escolar University</div>
+        </div>
+    </footer>
+</div> <!-- end .start-screen -->
+
+
+    <!-- TOPIC SELECTION SCREEN -->
+    <div class="topic-screen" id="topicScreen">
+        <h1>SELECT A TOPIC</h1>
+        <div class="topics-grid">
+            <button class="topic-btn" onclick="selectTopicForName('web')">📱 Web Systems & Technologies</button>
+            <button class="topic-btn" onclick="selectTopicForName('project')">📊 Project Management</button>
+            <button class="topic-btn" onclick="selectTopicForName('security')">🔒 Information Assurance & Security</button>
+            <button class="topic-btn" onclick="selectTopicForName('networking')">🌐 Networking</button>
+        </div>
+        <button class="back-btn" onclick="goToStart()">← Back to Menu</button>
+    </div>
+
+    <!-- NAME INPUT SCREEN -->
+    <div class="name-screen" id="nameScreen">
+        <h1>🤠 ENTER YOUR NAME</h1>
+        <p>Let's make it personal, partner!</p>
+        <input type="text" id="playerNameInput" class="name-input" placeholder="Enter your name..." maxlength="20">
+        <br>
+        <button class="start-game-btn" id="startGameBtn" onclick="startGameWithName()">START GAME</button>
+        <br><br>
+        <button class="back-btn" onclick="goToTopics()">← Back to Topics</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div class="game-screen" id="gameScreen">
+        <div class="game-container">
+            <h1>🤠 HANGMAN 🤠</h1>
+            <p class="subtitle">Guess the word before it's too late!</p>
+            <p class="player-name" id="playerNameDisplay"></p>
+            <p style="text-align: center; color: #a0522d; margin-bottom: 15px; font-weight: bold;" id="topicTitle"></p>
+
+            <div class="stats" id="statsBar">
+                <div class="stat">
+                    <div class="stat-label">Wrong Guesses</div>
+                    <div class="stat-value" id="wrongCount">0 / 6</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Progress</div>
+                    <div class="stat-value" id="progressText">Question 1 of 15</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Top</div>
+                    <div class="stat-value" id="highScoreText">—</div>
+                </div>
+            </div>
+
+            <div class="game-area">
+                <div class="hangman-drawing">
+                    <canvas id="hangmanCanvas" width="260" height="310"></canvas>
+                </div>
+
+                <div class="word-display">
+                    <div class="hint" id="hint"></div>
+                    <div class="word" id="wordDisplay"></div>
+                    <div class="message" id="message"></div>
+                </div>
+            </div>
+
+            <div class="keyboard" id="keyboard"></div>
+
+            <div class="buttons">
+                <button class="btn" id="skipBtn" onclick="skipQuestion()" style="display: none;">⏭️ SKIP</button>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">➡️ NEXT</button>
+                <button class="btn" id="newGameBtn" onclick="newGame()" style="display: none;" title="Start a new random word (next question)">🔄 New Set</button>
+                <button class="btn" id="resetTopicBtn" onclick="resetTopic()" style="display: none;" title="Reset this topic and start over from the first question">🔁 Reset Topic</button>
+                <button class="btn" onclick="confirmChangeTopic()">Change Topic</button>
+                <button class="btn" onclick="confirmBackToMenu()">Back to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Themed confirmation modal (hidden by default) -->
+    <div id="resetModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" aria-hidden="true">
+        <div class="modal">
+            <h3 id="resetModalTitle">Are you sure?</h3>
+            <p>Do you want to reset this topic? This will restart the topic from the first question.</p>
+            <div class="modal-buttons">
+                <button id="resetConfirmBtn" class="modal-btn modal-confirm">Yes, Reset</button>
+                <button id="resetCancelBtn" class="modal-btn modal-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- Generic confirmation modal for navigation actions (hidden by default) -->
+        <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-hidden="true">
+            <div class="modal">
+                <h3 id="confirmModalTitle">Confirm</h3>
+                <p id="confirmModalMessage">Are you sure?</p>
+                <div class="modal-buttons">
+                    <button id="confirmYesBtn" class="modal-btn modal-confirm">Yes</button>
+                    <button id="confirmNoBtn" class="modal-btn modal-cancel">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+    <!-- Instructions modal (opened from start screen 'How to play' link) -->
+    <div id="instructionsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="instructionsTitle" aria-hidden="true">
+        <div class="modal">
+            <button class="modal-close" onclick="closeInstructions()" aria-label="Close">✕</button>
+            <h3 id="instructionsTitle">📖 How to Play</h3>
+            <div class="instructions">
+                <ol>
+                    <li><strong>The Goal:</strong> Guess the hidden word before the hangman is complete!</li>
+                    <li><strong>Click Letters:</strong> Click on the letter buttons to make your guesses. You can also use your keyboard to type letters.</li>
+                    <li><strong>Right Guess:</strong> If the letter is in the word, it will appear in the correct spots and turn green.</li>
+                    <li><strong>Wrong Guess:</strong> If the letter is NOT in the word, the hangman will be drawn piece by piece and the letter turns red.</li>
+                    <li><strong>Limited Tries:</strong> You have <strong>6 wrong guesses</strong> before the game is over.</li>
+                    <li><strong>Win Condition:</strong> Complete the word before reaching 6 wrong guesses to win!</li>
+                    <li><strong>Hints:</strong> Use the hint provided at the top to help you guess the word.</li>
+                </ol>
+
+                <div class="highlights-row" id="highlightsRowStart">
+                    <div class="rule-highlight" id="rememberStart">
+                        <strong>⚠️ REMEMBER:</strong> Each wrong guess adds another part to the hangman. Stay focused and guess wisely!
+                    </div>
+
+                    <div class="rule-highlight extra">
+                        <strong>🎮 GAME FEATURES:</strong> Multiple topics • Track your score • Play unlimited rounds • Use keyboard or mouse
+                    </div>
+
+                    <div class="rule-highlight extra">
+                        <strong>🏆 HOW TO WIN:</strong> Complete the entire word before making 6 wrong guesses. You can win multiple rounds and build up your score!
+                    </div>
+                </div>
+                
+            </div>
+
+            <div style="margin-top:14px; display:flex; justify-content:center; gap:8px;">
+                <button class="modal-btn modal-confirm" onclick="closeInstructions()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    
+
+    
+    
+    <script src="script.js"> </script>
+
+
+</body>
+</html>
